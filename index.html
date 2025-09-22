@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador da Célula de Arnold - Difusão</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Simulador da Célula de Arnold</h1>
+            <p>Demonstração visual dos processos de difusão</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Painel de Controles -->
+            <div class="control-panel">
+                <div class="section">
+                    <h3>Tipo de Simulação</h3>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="simulationType" value="equimolar" checked>
+                            Caso 1: Contradifusão Equimolar
+                        </label>
+                        <label>
+                            <input type="radio" name="simulationType" value="stefan">
+                            Caso 2: Lei de Stefan (Gás Estagnado)
+                        </label>
+                        <label>
+                            <input type="radio" name="simulationType" value="pseudo-steady">
+                            Caso 3: Difusão Pseudo-Estacionária
+                        </label>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Parâmetros da Simulação</h3>
+                    <div class="parameter-group">
+                        <label>
+                            Temperatura (K):
+                            <input type="range" id="temperature" min="273" max="373" value="298" step="1">
+                            <span id="tempValue">298</span>
+                        </label>
+                        
+                        <label>
+                            Pressão Total (atm):
+                            <input type="range" id="pressure" min="0.5" max="2" value="1" step="0.1">
+                            <span id="pressValue">1.0</span>
+                        </label>
+                        
+                        <label>
+                            Coeficiente de Difusão (×10⁻⁵ m²/s):
+                            <input type="range" id="diffusionCoeff" min="0.1" max="5" value="1.5" step="0.1">
+                            <span id="diffValue">1.5</span>
+                        </label>
+                        
+                        <label>
+                            Altura da Célula (cm):
+                            <input type="range" id="cellHeight" min="5" max="20" value="10" step="1">
+                            <span id="heightValue">10</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Controles de Simulação</h3>
+                    <div class="control-buttons">
+                        <button id="playBtn" class="btn primary">▶ Iniciar</button>
+                        <button id="pauseBtn" class="btn secondary">⏸ Pausar</button>
+                        <button id="resetBtn" class="btn secondary">🔄 Reiniciar</button>
+                    </div>
+                    
+                    <label>
+                        Velocidade da Simulação:
+                        <input type="range" id="speed" min="0.1" max="3" value="1" step="0.1">
+                        <span id="speedValue">1.0x</span>
+                    </label>
+                </div>
+
+                <div class="section">
+                    <h3>Concentrações Iniciais</h3>
+                    <div class="concentration-controls">
+                        <label>
+                            Componente A (topo):
+                            <input type="range" id="concA" min="0" max="1" value="0.8" step="0.01">
+                            <span id="concAValue">0.80</span>
+                        </label>
+                        
+                        <label>
+                            Componente B (base):
+                            <input type="range" id="concB" min="0" max="1" value="0.8" step="0.01">
+                            <span id="concBValue">0.80</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Visualização -->
+            <div class="visualization-area">
+                <div class="canvas-container">
+                    <canvas id="simulationCanvas" width="400" height="600"></canvas>
+                </div>
+                
+                <div class="info-panel">
+                    <h3>Informações da Simulação</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="label">Tempo:</span>
+                            <span id="timeDisplay">0.00 s</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Fluxo N_A:</span>
+                            <span id="fluxA">0.00 mol/m²·s</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Fluxo N_B:</span>
+                            <span id="fluxB">0.00 mol/m²·s</span>
+                        </div>
+                        <div class="info-item" id="interfaceInfoContainer" style="display: none;">
+                            <span class="label">Interface:</span>
+                            <span id="interfaceInfo">Posição: 5.0 cm</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Status:</span>
+                            <span id="status">Parado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos de Concentração -->
+        <div class="charts-section">
+            <h3>Perfis de Concentração</h3>
+            <div class="charts-container">
+                <canvas id="concentrationChart" width="800" height="300"></canvas>
+            </div>
+        </div>
+
+        <footer>
+            <div class="legend">
+                <h4>Legenda:</h4>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <div class="color-box" style="background: #ff6b6b;"></div>
+                        <span>Componente A</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="background: #4ecdc4;"></div>
+                        <span>Componente B</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="background: #45b7d1;"></div>
+                        <span>Fluxo de Massa</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="simulation.js"></script>
+</body>
+</html>
